@@ -35,3 +35,94 @@ class Item {
        }
     }
 }
+
+// ----
+
+@Composable
+fun WaterTrackerApp() {
+    var waterCount by remember { mutableIntStateOf(0) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        HeaderField()
+        Spacer(modifier = Modifier.height(48.dp))
+        InformationField(waterCount)
+        Spacer(modifier = Modifier.height(24.dp))
+        ActionField(
+            onClick = { waterCount += 250 }
+        )
+    }
+}
+
+@Composable
+private fun HeaderField() {
+    Text(
+        text = "Трекер воды",
+        fontSize = 32.sp,
+        fontWeight = FontWeight.Bold,
+        color = Color(0xFF415f91)
+    )
+}
+
+@Composable
+private fun InformationField(
+    waterCount: Int
+) {
+    Text(
+        text = "$waterCount мл",
+        fontSize = 44.sp,
+        fontWeight = FontWeight.Bold,
+        color = Color(0xFF565f71)
+    )
+}
+
+@Composable
+private fun ActionField(
+    onClick: () -> Unit
+) {
+    Button(
+      colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF415f91)),
+      onClick = onClick
+    ) {
+        Text(
+            text = "+250 мл",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFFFFFFFF)
+        )
+    }
+}
+
+// ----
+
+var sale = 30
+
+@Composable
+private fun Sale() {
+    Text(text = "Товар со скидкой: $sale%")
+}
+
+// ----
+
+private fun MatchResult(firstScore: Int, secondScore: Int) {
+    Text(text = "Результат матча - $firstScore:$secondScore")
+}
+
+// ----
+
+@Composable
+private fun Weather(): Text {
+    return Text("Sunny")
+}
+
+// ----
+
+@Composable
+private fun Destination(address: String) {
+    Text(text = "Направляйтесь по адресу $address")
+}
