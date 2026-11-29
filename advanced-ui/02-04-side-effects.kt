@@ -1,164 +1,190 @@
-fun add(a: Int, b: Int): Int {
-    val result = a + b
-    return result
-}
-
-// ----
-
-var content: Int = 0
-
-fun add(a: Int, b: Int) {
-    content = a + b
-}
-
-// ----
-
-fun writeFile(content: String, filename: String) {
-      File(filename).writeText(content)
-  }
-
-// ----
-
-data class Cart(
-    val products: List<Product>
-)
-
-data class Product(
-    val id: Int,
-    val name: String
-)
-
-class CartViewModel(
-    private val cartAnalytics: CartAnalytics
-) : ViewModel() {
-
-    val cartState = MutableStateFlow(Cart(emptyList()))
-
-    fun addProduct(id: Int, name: String) {
-        val product = Product(id, name)
-        cartState.value = addProductToCart(cartState.value, product)
-    }
-
-    fun addProductToCart(cart: Cart, product: Product): Cart {
-        return cart.copy(products = cart.products + product)
-    }
-
-    fun getCartSize(): Int {
-        return cartState.value.products.size
-    }
-
-    fun onProductClicked(id: Int) {
-        cartAnalytics.productClicked(id)
-    }
-
+@Composable
+fun MyButton() {
+    Button(
+        modifier = Modifier.background(color = Color.Red).padding(10.dp),
+        onClick = { Log.d("Button", "Кнопка нажата") },
+        content = { Text("Нажми меня") },
+    )
 }
 
 // ----
 
 @Composable
-fun MyComposable(data: String) {
-    LaunchedEffect(key1 = data) {
-        // Выполняется, когда при рекомпозиции изменился аргумент key1
-    }
+fun MyButton(onClickAction: () -> Unit) {
+    Button(
+        modifier = Modifier.background(color = Color.Red).padding(10.dp),
+        onClick = onClickAction,
+        content = { Text("Нажми меня") },
+    )
 }
 
 // ----
 
-@Composable
-fun MyComposable(data: String) {
-    LaunchedEffect(key1 = data) {
-        // Имитация длительной асинхронной операции
-        delay(1000)
-        println("Загружены данные: $data")
-    }
-}
-
-// ----
-
-@Composable
-fun MyComposable(data: String) {
-    var isLoading by remember { mutableStateOf(true) }
-
-    LaunchedEffect(key1 = data) {
-        isLoading = true
-        // Имитация загрузки данных
-        delay(1000)
-        println("Загружены данные: $data")
-        isLoading = false
-    }
-
-    if (isLoading) {
-        Text("Загрузка...")
-    } else {
-        Text("Данные загружены: $data")
-    }
-}
-
-// ----
-
-@Composable
-    fun LoadColorButton(
-        url: String,
-        onClick: () -> Unit
-    ) {
-        var buttonColor by remember { mutableStateOf(Color.Gray) }
-
-        LaunchedEffect(key1 = url) {
-            buttonColor = fetchColorFromNetwork(url)
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val onClickAction: ()-> Unit = { Log.d("Button", "Кнопка нажата") }
+        setContent {
+            MyButton(onClickAction = onClickAction )
         }
+    }
+}
 
-        Button(
+// ----
+
+@Composable
+fun ClickableText() {
+    Text(
+            text = "Нажми меня",
+            modifier = Modifier.clickable(onClick = { Log.d("ClickableText", "Нажали на текст") })
+    )
+}
+
+// ----
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MyScaffold() {
+    Scaffold(
+        topBar = { TopAppBar(title = { Text("Мой заголовок") }) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { /* Действие */ }) {
+                Icon(Icons.Default.Add, contentDescription = "Добавить")
+            }
+        }
+    ) { paddingValues ->
+        // Основное содержимое экрана (тут могут быть все ваши Composable-компоненты, используемые на экране)
+        Column(
             modifier = Modifier
-                .size(100.dp)
-                .background(buttonColor),
-            onClick = onClick
+                .fillMaxSize()
+                .padding(paddingValues)
         ) {
-
+            Text("Привет, мир!")
+            // Add other content here
         }
-}
-
-suspend fun fetchColorFromNetwork(url: String): Color {
-    // Имитируем работу сети
-    delay(2000)
-    // Возвращаем случайный цвет для примера
-    return Color(0xFF6200EE)
-}
-
-// ----
-
-var buttonColor by remember { mutableStateOf(Color.Gray) }
-
-// ----
-
-LaunchedEffect(key1 = url) {
-    buttonColor = fetchColorFromNetwork(url)
+    }
 }
 
 // ----
 
 @Composable
-    fun Quiz() {
-        var state by remember { mutableIntStateOf(1) }
+fun SimpleTextField() {
+    var text by remember { mutableStateOf("") }
 
-        LaunchedEffect(key1 = state < 3) {
-            Log.i("Quiz", "Привет из LaunchedEffect! Текущее состояние: $state")
-        }
+    TextField(
+            value = text,
+            onValueChange = { newText ->
+                text = newText
+            },
+            label = { Text("Введите текст") }
+    )
+}
 
-        Button(onClick = { state++ }) {
-            Text("$state")
+// ----
+
+@Composable
+fun SimpleTextField() {
+    var text by remember { mutableStateOf("") }
+
+    Column {
+        TextField(
+                value = text,
+                onValueChange = { newText ->
+                    text = newText
+                },
+                label = { Text("Введите текст") }
+        )
+        Text("Вы ввели: $text")
+    }
+}
+
+// ----
+
+class TextViewModel : ViewModel() {
+    private val _text = MutableStateFlow("")
+    val text: StateFlow<String> = _text.asStateFlow()
+
+    fun onTextChanged(newText: String) {
+        _text.value = newText
+    }
+}
+
+// ----
+
+@Composable
+fun TextFieldWithViewModel(viewModel: TextViewModel) {
+    val text = viewModel.text.collectAsState().value
+
+    Column {
+        TextField(
+            value = text,
+            onValueChange = { newText ->
+                viewModel.onTextChanged(newText)
+            },
+            label = { Text("Введите текст") }
+        )
+        Text("Вы ввели: $text")
+    }
+}
+
+// ----
+
+onValueChange = { newText ->
+    viewModel.onTextChanged(newText)
+}
+
+// ----
+
+class MainActivity : ComponentActivity() {
+    private val viewModel by viewModels<TextViewModel>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            TextFieldWithViewModel(viewModel = viewModel)
         }
     }
+}
 
 // ----
 
-Привет из LaunchedEffect! Текущее состояние: 1
-Привет из LaunchedEffect! Текущее состояние: 3
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TextFieldWithViewModel(viewModel: TextViewModel) {
+    val text = viewModel.text.collectAsState().value
+    val title = viewModel.title.collectAsState().value
 
-// ----
+    Scaffold(
+        topBar = { TopAppBar(title = { Text(title) }) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { viewModel.updateTitle(text) }) {
+                Icon(Icons.Default.Add, contentDescription = "Добавить")
+            }
+        }
+    ) {
+        TextField(
+            modifier = Modifier.padding(it),
+            value = text,
+            onValueChange = { newText ->
+                viewModel.onTextChanged(newText)
+            },
+            label = { Text("Введите текст") }
+        )
+    }
+}
 
-Привет из LaunchedEffect! Текущее состояние: 1
-Привет из LaunchedEffect! Текущее состояние: 2
+class TextViewModel : ViewModel() {
+    private val _text = MutableStateFlow("")
+    val text: StateFlow<String> = _text.asStateFlow()
 
-// ----
+    private val _title = MutableStateFlow("")
+    val title: StateFlow<String> = _title.asStateFlow()
 
-Привет из LaunchedEffect! Текущее состояние: 3
+    fun onTextChanged(newText: String) {
+        _text.value = newText
+    }
+
+    fun updateTitle(newTitle: String) {
+        _title.value = newTitle
+    }
+}
